@@ -12541,6 +12541,14 @@ const THEME_KEY = "kurssikalenteri_theme";
 const SIDEBAR_KEY = "kurssikalenteri_sidebar";
 const WELCOME_KEY = "kurssikalenteri_welcome_seen";
 const LANG_KEY = "kurssikalenteri_lang";
+const SCHEDULE_URL_KEY = "kurssikalenteri_schedule_url";
+const SCHEDULE_CACHE_KEY = "kurssikalenteri_schedule_cache";
+const SCHEDULE_CLASS_KEY = "kurssikalenteri_schedule_class";
+const DEFAULT_SCHEDULE_URL = "https://lukkarikone.tuni.fi/ical.php?hash=052C9CEFDC3F1B52D5BF74326634F2D6BB45064B";
+const SCHEDULE_CLASSES = [
+  { value: "b", label: "26TietoB", group: "26tietob" },
+  { value: "a", label: "26TietoA", group: "26tietoa" }
+];
 function loadState() {
   const raw = localStorage.getItem(STORE_KEY);
   if (raw) {
@@ -12579,6 +12587,7 @@ const I18N = {
     "nav.wipeAll": "Tyhjennä kaikki",
     "nav.settings": "Asetukset",
     "nav.notes": "Muistiinpanot",
+    "nav.schedule": "Lukujärjestys",
     "aria.menu": "Valikko",
     "aria.close": "Sulje",
     "theme.toggleAria": "Vaihda teema",
@@ -12642,6 +12651,20 @@ const I18N = {
     "settings.clearBtn": "Tyhjennä",
     "settings.languageTitle": "Kieli",
     "settings.languageDesc": "Valitse käyttöliittymän kieli.",
+    "settings.scheduleTitle": "Lukujärjestys",
+    "settings.scheduleDesc": "Lukujärjestys haetaan tästä iCal-osoitteesta (esim. TAMK/TUNI lukkarikone).",
+    "settings.scheduleUrlLabel": "Osoite (URL)",
+    "settings.scheduleUrlPlaceholder": "https://.../ical.php?hash=...",
+    "settings.scheduleSaveBtn": "Tallenna osoite",
+    "toast.scheduleUrlSaved": "Lukujärjestyksen osoite tallennettu",
+    "schedule.searchPlaceholder": "Hae otsikolla tai sijainnilla…",
+    "schedule.showPast": "Näytä menneet",
+    "schedule.refresh": "Päivitä",
+    "schedule.lastUpdated": "Päivitetty {{time}}",
+    "schedule.loading": "Haetaan lukujärjestystä…",
+    "schedule.empty": "Ei tapahtumia näytettäväksi.",
+    "schedule.fetchError": "Lukujärjestyksen haku epäonnistui",
+    "schedule.unsupported": "Lukujärjestyksen haku ei ole tuettu tässä ympäristössä",
     "toast.exportCopied": "Vientikoodi kopioitu leikepöydälle",
     "toast.exportCreated": "Vientikoodi luotu – kopioi se tekstikentästä",
     "toast.importPaste": "Kopioi vientikoodi leikepöydälle tai liitä se tekstikenttään",
@@ -12724,6 +12747,7 @@ const I18N = {
     "nav.wipeAll": "Clear all",
     "nav.settings": "Settings",
     "nav.notes": "Notes",
+    "nav.schedule": "Schedule",
     "aria.menu": "Menu",
     "aria.close": "Close",
     "theme.toggleAria": "Switch theme",
@@ -12787,6 +12811,20 @@ const I18N = {
     "settings.clearBtn": "Clear",
     "settings.languageTitle": "Language",
     "settings.languageDesc": "Choose the interface language.",
+    "settings.scheduleTitle": "Schedule",
+    "settings.scheduleDesc": "The schedule is fetched from this iCal feed URL (e.g. a TAMK/TUNI lukkarikone link).",
+    "settings.scheduleUrlLabel": "URL",
+    "settings.scheduleUrlPlaceholder": "https://.../ical.php?hash=...",
+    "settings.scheduleSaveBtn": "Save URL",
+    "toast.scheduleUrlSaved": "Schedule URL saved",
+    "schedule.searchPlaceholder": "Search by title or location…",
+    "schedule.showPast": "Show past",
+    "schedule.refresh": "Refresh",
+    "schedule.lastUpdated": "Updated {{time}}",
+    "schedule.loading": "Loading schedule…",
+    "schedule.empty": "No events to show.",
+    "schedule.fetchError": "Failed to fetch the schedule",
+    "schedule.unsupported": "Fetching the schedule is not supported in this environment",
     "toast.exportCopied": "Export code copied to clipboard",
     "toast.exportCreated": "Export code created – copy it from the text field",
     "toast.importPaste": "Copy the export code to the clipboard or paste it into the text field",
@@ -13571,7 +13609,7 @@ function createLucideIcon(iconDataOrName, iconNode = [], aliases = []) {
   }
   return Component;
 }
-const __iconData$7 = {
+const __iconData$9 = {
   name: "book-open",
   size: 24,
   node: [
@@ -13585,9 +13623,23 @@ const __iconData$7 = {
     ]
   ]
 };
-__iconData$7.node;
-const BookOpen = createLucideIcon(__iconData$7);
-const __iconData$6 = {
+__iconData$9.node;
+const BookOpen = createLucideIcon(__iconData$9);
+const __iconData$8 = {
+  name: "calendar-clock",
+  size: 24,
+  node: [
+    ["path", { d: "M16 14v2.2l1.6 1", key: "fo4ql5" }],
+    ["path", { d: "M16 2v3", key: "otl347" }],
+    ["path", { d: "M21 7.338V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.338", key: "7hb8p4" }],
+    ["path", { d: "M3 9h5.859", key: "numkqi" }],
+    ["path", { d: "M8 2v3", key: "1ioesn" }],
+    ["circle", { cx: "16", cy: "16", r: "6", key: "qoo3c4" }]
+  ]
+};
+__iconData$8.node;
+const CalendarClock = createLucideIcon(__iconData$8);
+const __iconData$7 = {
   name: "calendar-days",
   size: 24,
   node: [
@@ -13603,9 +13655,9 @@ const __iconData$6 = {
     ["path", { d: "M16 17h.01", key: "ql8jdd" }]
   ]
 };
-__iconData$6.node;
-const CalendarDays = createLucideIcon(__iconData$6);
-const __iconData$5 = {
+__iconData$7.node;
+const CalendarDays = createLucideIcon(__iconData$7);
+const __iconData$6 = {
   name: "list-checks",
   size: 24,
   node: [
@@ -13616,9 +13668,9 @@ const __iconData$5 = {
     ["path", { d: "m3 7 2 2 4-4", key: "1obspn" }]
   ]
 };
-__iconData$5.node;
-const ListChecks = createLucideIcon(__iconData$5);
-const __iconData$4 = {
+__iconData$6.node;
+const ListChecks = createLucideIcon(__iconData$6);
+const __iconData$5 = {
   name: "notebook",
   size: 24,
   node: [
@@ -13630,8 +13682,20 @@ const __iconData$4 = {
     ["path", { d: "M16 2v20", key: "rotuqe" }]
   ]
 };
+__iconData$5.node;
+const Notebook = createLucideIcon(__iconData$5);
+const __iconData$4 = {
+  name: "refresh-cw",
+  size: 24,
+  node: [
+    ["path", { d: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8", key: "v9h5vc" }],
+    ["path", { d: "M21 3v5h-5", key: "1q7to0" }],
+    ["path", { d: "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16", key: "3uifl3" }],
+    ["path", { d: "M8 16H3v5", key: "1cv678" }]
+  ]
+};
 __iconData$4.node;
-const Notebook = createLucideIcon(__iconData$4);
+const RefreshCw = createLucideIcon(__iconData$4);
 const __iconData$3 = {
   name: "save",
   size: 24,
@@ -13721,9 +13785,238 @@ function CoursesView({ state, sortedCourses, onOpen, onAdd }) {
     );
   }) });
 }
-function SettingsView({ state, setState, showToast, lang, setLang }) {
+function unfold(text) {
+  return text.replace(/\r\n/g, "\n").replace(/\n[ \t]/g, "");
+}
+function unescapeText(value) {
+  return value.replace(/\\n/gi, "\n").replace(/\\,/g, ",").replace(/\\;/g, ";").replace(/\\\\/g, "\\");
+}
+function parseICSDate(value) {
+  const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2}))?/.exec(value);
+  if (!m) return null;
+  const [, y, mo, d, h = "0", mi = "0", s = "0"] = m;
+  return new Date(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi), Number(s));
+}
+function extractGroups(description) {
+  const m = /Ryhm[äa]\(t\):\s*([^\n]+)/i.exec(description || "");
+  if (!m) return [];
+  return m[1].split(",").map((g) => g.trim().toLowerCase()).filter(Boolean);
+}
+function parseICS(raw) {
+  const lines = unfold(String(raw || "")).split("\n");
+  const events = [];
+  let cur = null;
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    if (line === "BEGIN:VEVENT") {
+      cur = {};
+      continue;
+    }
+    if (line === "END:VEVENT") {
+      if (cur?.start) {
+        cur.groups = extractGroups(cur.description);
+        events.push(cur);
+      }
+      cur = null;
+      continue;
+    }
+    if (!cur) continue;
+    const sep = line.indexOf(":");
+    if (sep === -1) continue;
+    const name = line.slice(0, sep).split(";")[0];
+    const value = line.slice(sep + 1);
+    switch (name) {
+      case "UID":
+        cur.uid = value;
+        break;
+      case "SUMMARY":
+        cur.summary = unescapeText(value);
+        break;
+      case "DESCRIPTION":
+        cur.description = unescapeText(value);
+        break;
+      case "LOCATION":
+        cur.location = unescapeText(value);
+        break;
+      case "DTSTART":
+        cur.start = parseICSDate(value);
+        break;
+      case "DTEND":
+        cur.end = parseICSDate(value);
+        break;
+    }
+  }
+  return events.sort((a, b) => a.start - b.start);
+}
+function loadCache(url) {
+  try {
+    const raw = localStorage.getItem(SCHEDULE_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed?.url === url ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+function saveCache(url, text) {
+  localStorage.setItem(
+    SCHEDULE_CACHE_KEY,
+    JSON.stringify({ url, text, fetchedAt: (/* @__PURE__ */ new Date()).toISOString() })
+  );
+}
+function ScheduleView({ scheduleUrl }) {
+  const { t, lang } = useLang();
+  const [cache, setCache] = reactExports.useState(() => loadCache(scheduleUrl));
+  const [loading, setLoading] = reactExports.useState(false);
+  const [error, setError] = reactExports.useState("");
+  const [search, setSearch] = reactExports.useState("");
+  const [showPast, setShowPast] = reactExports.useState(false);
+  const [classFilter, setClassFilter] = reactExports.useState(
+    () => localStorage.getItem(SCHEDULE_CLASS_KEY) || SCHEDULE_CLASSES[0].value
+  );
+  reactExports.useEffect(() => {
+    localStorage.setItem(SCHEDULE_CLASS_KEY, classFilter);
+  }, [classFilter]);
+  async function refresh(url) {
+    if (!window.api?.fetchSchedule) {
+      setError(t("schedule.unsupported"));
+      return;
+    }
+    setLoading(true);
+    setError("");
+    const res = await window.api.fetchSchedule(url);
+    setLoading(false);
+    if (res?.ok) {
+      saveCache(url, res.text);
+      setCache({ url, text: res.text, fetchedAt: (/* @__PURE__ */ new Date()).toISOString() });
+    } else {
+      setError(res?.error || t("schedule.fetchError"));
+    }
+  }
+  reactExports.useEffect(() => {
+    setCache(loadCache(scheduleUrl));
+    refresh(scheduleUrl);
+  }, [scheduleUrl]);
+  const events = reactExports.useMemo(() => {
+    if (!cache?.text) return [];
+    try {
+      return parseICS(cache.text);
+    } catch {
+      return [];
+    }
+  }, [cache]);
+  const activeGroup = SCHEDULE_CLASSES.find((c) => c.value === classFilter)?.group;
+  const filtered = reactExports.useMemo(() => {
+    const today = /* @__PURE__ */ new Date();
+    today.setHours(0, 0, 0, 0);
+    const q = search.trim().toLowerCase();
+    return events.filter((e) => showPast ? true : (e.end || e.start) >= today).filter((e) => !e.groups?.length || !activeGroup || e.groups.includes(activeGroup)).filter(
+      (e) => q ? (e.summary || "").toLowerCase().includes(q) || (e.location || "").toLowerCase().includes(q) : true
+    );
+  }, [events, search, showPast, activeGroup]);
+  const groups = reactExports.useMemo(() => {
+    const map = /* @__PURE__ */ new Map();
+    for (const e of filtered) {
+      const key = toISODate(e.start);
+      if (!map.has(key)) map.set(key, []);
+      map.get(key).push(e);
+    }
+    return [...map.entries()].sort(([a], [b]) => a.localeCompare(b));
+  }, [filtered]);
+  const dateFormatter = reactExports.useMemo(
+    () => new Intl.DateTimeFormat(lang === "en" ? "en-US" : "fi-FI", {
+      weekday: "long",
+      day: "numeric",
+      month: "long"
+    }),
+    [lang]
+  );
+  const timeFormatter = reactExports.useMemo(
+    () => new Intl.DateTimeFormat(lang === "en" ? "en-US" : "fi-FI", {
+      hour: "2-digit",
+      minute: "2-digit"
+    }),
+    [lang]
+  );
+  const updatedFormatter = reactExports.useMemo(
+    () => new Intl.DateTimeFormat(lang === "en" ? "en-US" : "fi-FI", {
+      dateStyle: "short",
+      timeStyle: "short"
+    }),
+    [lang]
+  );
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "schedule-view", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "list-controls", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "view-switch", children: SCHEDULE_CLASSES.map((c) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "button",
+        {
+          className: classFilter === c.value ? "active" : "",
+          onClick: () => setClassFilter(c.value),
+          children: c.label
+        },
+        c.value
+      )) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "input",
+        {
+          type: "text",
+          value: search,
+          onChange: (e) => setSearch(e.target.value),
+          placeholder: t("schedule.searchPlaceholder")
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "schedule-toggle", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "input",
+          {
+            type: "checkbox",
+            checked: showPast,
+            onChange: (e) => setShowPast(e.target.checked)
+          }
+        ),
+        t("schedule.showPast")
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "btn small", onClick: () => refresh(scheduleUrl), disabled: loading, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(RefreshCw, { className: loading ? "spin" : "" }),
+        t("schedule.refresh")
+      ] })
+    ] }),
+    cache?.fetchedAt && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "schedule-updated", children: t("schedule.lastUpdated", { time: updatedFormatter.format(new Date(cache.fetchedAt)) }) }),
+    error && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "schedule-error", children: error }),
+    !groups.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "empty-state", children: loading ? t("schedule.loading") : t("schedule.empty") }) : groups.map(([dateKey, dayEvents]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "task-group", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "task-group-title", children: dateFormatter.format(new Date(dayEvents[0].start)) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "task-list", children: dayEvents.map((e) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "schedule-card", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "schedule-time", children: [
+          timeFormatter.format(e.start),
+          e.end ? ` – ${timeFormatter.format(e.end)}` : ""
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "schedule-main", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "schedule-title", children: e.summary }),
+          e.location && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "schedule-location", children: e.location })
+        ] })
+      ] }, e.uid + e.start.toISOString())) })
+    ] }, dateKey))
+  ] });
+}
+function SettingsView({
+  state,
+  setState,
+  showToast,
+  lang,
+  setLang,
+  scheduleUrl,
+  setScheduleUrl
+}) {
   const { t } = useLang();
   const [backup, setBackup] = reactExports.useState("");
+  const [urlDraft, setUrlDraft] = reactExports.useState(scheduleUrl);
+  function saveScheduleUrl() {
+    const value = urlDraft.trim();
+    if (!value) return;
+    setScheduleUrl(value);
+    showToast(t("toast.scheduleUrlSaved"));
+  }
   async function doExport() {
     const code = exportString(state);
     setBackup(code);
@@ -13803,6 +14096,24 @@ function SettingsView({ state, setState, showToast, lang, setLang }) {
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "settings-row", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: t("settings.pushNotifications") }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "checkbox", disabled: true })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "settings-card", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { children: t("settings.scheduleTitle") }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: t("settings.scheduleDesc") }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "input",
+        {
+          type: "text",
+          className: "schedule-url-input",
+          value: urlDraft,
+          onChange: (e) => setUrlDraft(e.target.value),
+          placeholder: t("settings.scheduleUrlPlaceholder")
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "settings-row", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: t("settings.scheduleUrlLabel") }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "btn small", onClick: saveScheduleUrl, children: t("settings.scheduleSaveBtn") })
       ] })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "settings-card", children: [
@@ -14272,6 +14583,9 @@ function App() {
     const saved = localStorage.getItem(LANG_KEY);
     return I18N[saved] ? saved : "fi";
   });
+  const [scheduleUrl, setScheduleUrl] = reactExports.useState(
+    () => localStorage.getItem(SCHEDULE_URL_KEY) || DEFAULT_SCHEDULE_URL
+  );
   const [assignmentModal, setAssignmentModal] = reactExports.useState(null);
   const [notesModal, setNotesModal] = reactExports.useState(null);
   const [courseModal, setCourseModal] = reactExports.useState(null);
@@ -14296,6 +14610,9 @@ function App() {
   reactExports.useEffect(() => {
     localStorage.setItem(SIDEBAR_KEY, sidebarCollapsed ? "1" : "0");
   }, [sidebarCollapsed]);
+  reactExports.useEffect(() => {
+    localStorage.setItem(SCHEDULE_URL_KEY, scheduleUrl);
+  }, [scheduleUrl]);
   reactExports.useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(""), 2200);
@@ -14628,6 +14945,7 @@ function App() {
     tasks: t("nav.tasks"),
     courses: t("nav.courses"),
     notes: t("nav.notes"),
+    schedule: t("nav.schedule"),
     settings: t("nav.settings")
   };
   return /* @__PURE__ */ jsxRuntimeExports.jsx(LangContext.Provider, { value: { lang, t, setLang }, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `app ${sidebarCollapsed ? "sidebar-collapsed" : ""}`, children: [
@@ -14690,6 +15008,17 @@ function App() {
             children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(Notebook, {}),
               /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: t("nav.notes") })
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "button",
+          {
+            className: `nav-btn ${view === "schedule" ? "active" : ""}`,
+            onClick: () => goView("schedule"),
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(CalendarClock, {}),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: t("nav.schedule") })
             ]
           }
         )
@@ -14868,6 +15197,7 @@ function App() {
             onDelete: deleteNote
           }
         ),
+        view === "schedule" && /* @__PURE__ */ jsxRuntimeExports.jsx(ScheduleView, { scheduleUrl }),
         view === "settings" && /* @__PURE__ */ jsxRuntimeExports.jsx(
           SettingsView,
           {
@@ -14875,7 +15205,9 @@ function App() {
             setState,
             showToast,
             lang,
-            setLang
+            setLang,
+            scheduleUrl,
+            setScheduleUrl
           }
         )
       ] })
